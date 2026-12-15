@@ -1,0 +1,9 @@
+transaction_id,customer_segment,order_amount,discount_pct,order_date,is_returned,review_note
+TXN-1001,Enterprise,1450.00,10.0,2025-01-04,false,Annual seat expansion processed cleanly
+TXN-1002,SMB,240.50,0.0,2025-01-05,false,Standard monthly renewal
+TXN-1003,Consumer,89.99,,2025-01-06,true,Item arrived with damaged packaging
+TXN-1004,SMB,512.00,5.0,2025-01-07,false,Applied partner referral discount
+TXN-1005,Enterprise,3200.00,15.0,2025-01-08,false,Multi-team onboarding package
+TXN-1006,Consumer,,0.0,2025-01-09,false,Pending payment gateway confirmation
+TXN-1007,Mid-Market,875.25,7.5,2025-01-10,false,Quarterly billing cycle update
+TXN-1008,SMB,199.00,0.0,2025-01-11,true,Duplicate order cancelled by buyer
