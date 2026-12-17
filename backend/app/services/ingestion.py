@@ -102,6 +102,8 @@ def _read_csv_bytes(raw_bytes: bytes) -> ParsedDataset:
             io.StringIO(decoded_text),
             sep=delimiter,
             low_memory=False,
+            keep_default_na=False,
+            na_values=[""],
         )
     except pd.errors.EmptyDataError as exc:
         raise EmptyDatasetError("The CSV file has no parseable headers or rows.") from exc
@@ -141,7 +143,7 @@ def _read_excel_bytes(raw_bytes: bytes, sheet_name: str | None = None) -> Parsed
         raise InvalidSheetError(target_sheet, sheet_names)
 
     try:
-        df = pd.read_excel(excel_file, sheet_name=target_sheet)
+        df = pd.read_excel(excel_file, sheet_name=target_sheet, keep_default_na=False, na_values=[""])
     except Exception as exc:
         raise DatasetParseError(
             f"Failed to parse worksheet '{target_sheet}': {exc}"

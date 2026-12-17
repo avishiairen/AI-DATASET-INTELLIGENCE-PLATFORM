@@ -17,9 +17,9 @@ from app.schemas.dataset import (
     DatasetMetadata,
     DatasetPreviewResponse,
     DatasetUploadResponse,
+    SemanticType,
 )
-from app.schemas.profile import DatasetProfile
-from app.services.profiling import profile_dataset
+from app.schemas.profile import DatasetProfile, IssuePage, QualityAssessment, Severity
 from app.services.ingestion import build_preview_rows, parse_dataset_bytes
 from app.storage.repository import LocalDatasetRepository
 
@@ -144,6 +144,49 @@ def select_excel_sheet(
 
 
 @router.get("/{dataset_id}/profile", response_model=DatasetProfile)
-def get_dataset_profile(dataset_id: str, repo: RepoDep) -> DatasetProfile:
-    parsed = repo.load_raw_dataframe(dataset_id, settings.allowed_extensions)
-    return profile_dataset(parsed.dataframe, dataset_id, parsed.active_sheet)
+def get_dataset_profile(
+    dataset_id: str, repo: RepoDep,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+    sheet_name: Annotated[str | None, Query()] = None,
+    semantic_type: SemanticType | None = None,
+    search: Annotated[str | None, Query(max_length=200)] = None,
+    missing_only: bool = False,
+) -> DatasetProfile:
+    bundle = repo.get_profile_bundle(dataset_id, settings.allowed_extensions, sheet_name)
+    profile = bundle.profile
+    columns = [
+        c for c in profile.columns
+        if (semantic_type is None or c.semantic_type == semantic_type)
+        and (not search or search.casefold() in c.name.casefold())
+        and (not missing_only or c.missing_count > 0)
+    ]
+    return profile.model_copy(update={
+        "columns": columns[offset:offset + limit], "column_offset": offset,
+        "column_limit": limit, "column_matches": len(columns),
+    })
+
+
+@router.get("/{dataset_id}/quality", response_model=QualityAssessment)
+def get_dataset_quality(
+    dataset_id: str, repo: RepoDep, sheet_name: Annotated[str | None, Query()] = None,
+) -> QualityAssessment:
+    return repo.get_profile_bundle(dataset_id, settings.allowed_extensions, sheet_name).quality
+
+
+@router.get("/{dataset_id}/issues", response_model=IssuePage)
+def get_dataset_issues(
+    dataset_id: str, repo: RepoDep,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    severity: Severity | None = None,
+    sheet_name: Annotated[str | None, Query()] = None,
+) -> IssuePage:
+    bundle = repo.get_profile_bundle(dataset_id, settings.allowed_extensions, sheet_name)
+    counts = {level: sum(i.severity == level for i in bundle.issues) for level in ("High", "Medium", "Low")}
+    items = [i for i in bundle.issues if severity is None or i.severity == severity]
+    return IssuePage(
+        dataset_id=dataset_id, active_sheet=bundle.profile.active_sheet,
+        total=len(items), offset=offset, limit=limit, severity_counts=counts,
+        issues=items[offset:offset + limit],
+    )

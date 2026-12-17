@@ -74,7 +74,7 @@ export function WorkspacePage() {
         setActiveDataset(result.dataset);
         setPreview(result.preview);
         setShowUploadView(false);
-        setActiveTab("preview");
+        setActiveTab("profile");
         await refreshDatasetList();
       } catch (err) {
         const msg =
@@ -212,9 +212,9 @@ export function WorkspacePage() {
             </div>
           )}
 
-          {/* Phase 1 Workspace Tabs */}
+          {/* Workspace tabs */}
           <div className="flex items-center justify-between border-b border-[#212832]">
-            <div className="flex gap-1" role="tablist">
+            <div className="flex flex-wrap gap-1" role="tablist">
               <button
                 type="button"
                 role="tab"

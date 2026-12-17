@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 from datetime import UTC, datetime
 from pathlib import Path
@@ -11,8 +12,10 @@ from pydantic import ValidationError
 
 from app.core.exceptions import DatasetNotFoundError
 from app.schemas.dataset import DatasetListItem, DatasetMetadata
+from app.schemas.profile import ProfileBundle
 from app.services.ingestion import ParsedDataset, parse_dataset_bytes
 from app.services.type_detector import summarize_columns
+from app.storage.profile_cache import cached_profile
 
 logger = logging.getLogger(__name__)
 _SAFE_FILENAME_RE = re.compile(r"[^A-Za-z0-9._-]+")
@@ -105,6 +108,11 @@ class LocalDatasetRepository:
             sheet_name=metadata.active_sheet,
         )
 
+    def get_profile_bundle(
+        self, dataset_id: str, allowed_extensions: tuple[str, ...], sheet_name: str | None = None,
+    ) -> ProfileBundle:
+        return cached_profile(self._dataset_root(dataset_id), dataset_id, allowed_extensions, sheet_name)
+
     def switch_excel_sheet(
         self,
         dataset_id: str,
@@ -141,7 +149,12 @@ class LocalDatasetRepository:
             }
         )
         manifest["metadata"] = updated_meta.model_dump(mode="json")
-        manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        temporary = root / f".manifest-{uuid4().hex}.tmp"
+        temporary.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        try:
+            os.replace(temporary, manifest_path)
+        finally:
+            temporary.unlink(missing_ok=True)
         return updated_meta, parsed
 
     def list_datasets(self) -> list[DatasetListItem]:

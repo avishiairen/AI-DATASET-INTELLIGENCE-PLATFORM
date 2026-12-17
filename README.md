@@ -37,13 +37,14 @@ Implemented:
 - Paginated JSON-safe dataset preview (`NaN`/`Inf`/`NaT` converted cleanly to `null`).
 - React + TypeScript workspace UI with drag-and-drop upload, dataset switcher, preview table, and column schema inspector.
 
-Implemented Phase 2 profiling:
-- Full active-sheet profiling: nulls/blank strings, exact duplicate rows, constant columns, padded strings, non-finite numeric values, basic statistics and IQR outliers.
-- Transparent heuristic score (60% completeness, 25% row uniqueness, 15% non-finite-cell-free rate). No automatic cleaning or raw-data changes.
-- Interactive Profiling tab and `GET /api/v1/datasets/{id}/profile`.
+Phase 2 profiling implementation:
+- Full active-sheet numerical, categorical, datetime and text profiles, memory and type distribution, missingness, exact duplicate records, mixed representations, constant/near-constant columns, identifier candidates, suspicious labels and IQR/Z-score anomaly candidates.
+- Explainable structural quality assessment with explicitly indicative/unmeasurable dimensions, severity-grouped issues and recommendations; no automatic cleaning.
+- Local versioned per-sheet profile cache, bounded server-side filters/pagination, and an integrated Profiling workspace with real-data visualizations.
+- See [Phase 2 methodology and verification](docs/phase-2.md) for scoring, statistical conventions, limitations and the three API endpoints.
 
 Planned (Pending):
-- **Phase 2 (remaining):** PostgreSQL persistence.
+- **Optional infrastructure:** PostgreSQL persistence when the deployment requires multi-user/database storage. The current local versioned cache avoids adding a database dependency.
 - **Phase 3:** Controlled data cleaning & ML-safe preprocessing engine with raw-vs-cleaned diff and transformation logs.
 - **Phase 4:** Plotly EDA & statistical relationship engine (Pearson/Spearman, multicollinearity, categorical/numerical tests).
 - **Phase 5:** Provider-abstracted LLM integration grounded strictly in computed statistics.
