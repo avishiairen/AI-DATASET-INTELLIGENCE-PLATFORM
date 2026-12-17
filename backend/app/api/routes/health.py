@@ -12,5 +12,5 @@ def health_check() -> HealthResponse:
         status="ok",
         app_name=settings.app_name,
         version="0.1.0",
-        phase="Phase 1: Foundation & Ingestion",
+        phase="Phase 2: Data Profiling",
     )

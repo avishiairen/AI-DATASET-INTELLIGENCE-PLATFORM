@@ -2,6 +2,11 @@ import { apiRequest } from "./client";
 import type {
   DatasetListItem,
   DatasetMetadata,
+  DatasetProfile,
+  IssuePage,
+  QualityAssessment,
+  SemanticType,
+  Severity,
   DatasetPreviewResponse,
   DatasetUploadResponse,
   HealthResponse,
@@ -66,4 +71,30 @@ export function selectExcelSheet(
       body: JSON.stringify({ sheet_name: sheetName }),
     },
   );
+}
+
+function profilePath(datasetId: string, endpoint: string, sheet?: string | null, query?: URLSearchParams) {
+  const params = query ?? new URLSearchParams();
+  if (sheet) params.set("sheet_name", sheet);
+  return `/datasets/${encodeURIComponent(datasetId)}/${endpoint}?${params.toString()}`;
+}
+
+export function getDatasetProfile(datasetId: string, sheet: string | null, options: {
+  offset?: number; limit?: number; search?: string; type?: SemanticType | ""; missing?: boolean;
+} = {}, signal?: AbortSignal): Promise<DatasetProfile> {
+  const query = new URLSearchParams({ offset: String(options.offset ?? 0), limit: String(options.limit ?? 20) });
+  if (options.search) query.set("search", options.search);
+  if (options.type) query.set("semantic_type", options.type);
+  if (options.missing) query.set("missing_only", "true");
+  return apiRequest<DatasetProfile>(profilePath(datasetId, "profile", sheet, query), { signal });
+}
+
+export function getDatasetQuality(datasetId: string, sheet: string | null, signal?: AbortSignal): Promise<QualityAssessment> {
+  return apiRequest<QualityAssessment>(profilePath(datasetId, "quality", sheet), { signal });
+}
+
+export function getDatasetIssues(datasetId: string, sheet: string | null, offset = 0, severity?: Severity | "", signal?: AbortSignal): Promise<IssuePage> {
+  const query = new URLSearchParams({ offset: String(offset), limit: "10" });
+  if (severity) query.set("severity", severity);
+  return apiRequest<IssuePage>(profilePath(datasetId, "issues", sheet, query), { signal });
 }

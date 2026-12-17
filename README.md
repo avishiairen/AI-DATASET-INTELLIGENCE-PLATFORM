@@ -27,7 +27,7 @@ ai-dataset-intelligence-platform/
         └── pages/                     # Workspace orchestration
 ```
 
-## Current Status: Phase 1 (Foundation & Ingestion)
+## Current Status: Phase 2 (Data Profiling)
 
 Implemented:
 - CSV ingestion with automatic encoding fallback (`utf-8-sig`, `utf-8`, `cp1252`, `latin-1`) and delimiter sniffing (`,`, `;`, `\t`, `|`).
@@ -37,8 +37,14 @@ Implemented:
 - Paginated JSON-safe dataset preview (`NaN`/`Inf`/`NaT` converted cleanly to `null`).
 - React + TypeScript workspace UI with drag-and-drop upload, dataset switcher, preview table, and column schema inspector.
 
+Phase 2 profiling implementation:
+- Full active-sheet numerical, categorical, datetime and text profiles, memory and type distribution, missingness, exact duplicate records, mixed representations, constant/near-constant columns, identifier candidates, suspicious labels and IQR/Z-score anomaly candidates.
+- Explainable structural quality assessment with explicitly indicative/unmeasurable dimensions, severity-grouped issues and recommendations; no automatic cleaning.
+- Local versioned per-sheet profile cache, bounded server-side filters/pagination, and an integrated Profiling workspace with real-data visualizations.
+- See [Phase 2 methodology and verification](docs/phase-2.md) for scoring, statistical conventions, limitations and the three API endpoints.
+
 Planned (Pending):
-- **Phase 2:** Automated data profiling & quality scoring (missingness, duplicates, constant columns, outliers, formatting issues), PostgreSQL persistence.
+- **Optional infrastructure:** PostgreSQL persistence when the deployment requires multi-user/database storage. The current local versioned cache avoids adding a database dependency.
 - **Phase 3:** Controlled data cleaning & ML-safe preprocessing engine with raw-vs-cleaned diff and transformation logs.
 - **Phase 4:** Plotly EDA & statistical relationship engine (Pearson/Spearman, multicollinearity, categorical/numerical tests).
 - **Phase 5:** Provider-abstracted LLM integration grounded strictly in computed statistics.
