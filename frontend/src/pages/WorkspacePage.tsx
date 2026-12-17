@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, Columns3, Loader2, Table2 } from "lucide-react";
+import { Activity, AlertCircle, Columns3, Loader2, Table2 } from "lucide-react";
 import { ApiError } from "../api/client";
 import {
   checkHealth,
@@ -16,11 +16,12 @@ import type {
 } from "../types/dataset";
 import { ColumnSchemaTable } from "../components/dataset/ColumnSchemaTable";
 import { DataPreviewTable } from "../components/dataset/DataPreviewTable";
+import { DatasetProfilePanel } from "../components/dataset/DatasetProfilePanel";
 import { DatasetOverview } from "../components/dataset/DatasetOverview";
 import { AppShell } from "../components/layout/AppShell";
 import { DatasetUploadZone } from "../components/upload/DatasetUploadZone";
 
-type WorkspaceTab = "preview" | "schema";
+type WorkspaceTab = "preview" | "schema" | "profile";
 
 export function WorkspacePage() {
   const [apiStatus, setApiStatus] = useState<"checking" | "online" | "offline">("checking");
@@ -153,6 +154,11 @@ export function WorkspacePage() {
       datasets={datasets}
       activeDatasetId={showUploadView ? null : activeDataset?.dataset_id ?? null}
       onSelectDataset={(id) => void handleSelectDataset(id)}
+      activeStage={showUploadView || activeTab !== "profile" ? "overview" : "profiling"}
+      onSelectStage={(stage) => {
+        if (stage === "overview") setActiveTab("preview");
+        else if (activeDataset) { setShowUploadView(false); setActiveTab("profile"); }
+      }}
       onNewUpload={() => {
         setErrorMessage(null);
         setShowUploadView(true);
@@ -237,6 +243,11 @@ export function WorkspacePage() {
                 <Columns3 className="h-3.5 w-3.5" />
                 <span>Column Schema ({activeDataset.column_count})</span>
               </button>
+              <button type="button" role="tab" aria-selected={activeTab === "profile"}
+                onClick={() => setActiveTab("profile")}
+                className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition ${activeTab === "profile" ? "border-sky-400 text-[#E6EDF3]" : "border-transparent text-[#8B949E] hover:text-[#D2DAE2]"}`}>
+                <Activity className="h-3.5 w-3.5" /> Data Profiling
+              </button>
             </div>
           </div>
 
@@ -247,6 +258,8 @@ export function WorkspacePage() {
               isLoading={isLoadingPreview}
               onPageChange={handlePageChange}
             />
+          ) : activeTab === "profile" ? (
+            <DatasetProfilePanel key={`${activeDataset.dataset_id}:${activeDataset.active_sheet ?? ""}`} dataset={activeDataset} />
           ) : (
             <ColumnSchemaTable
               columns={activeDataset.columns}

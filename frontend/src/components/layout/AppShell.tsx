@@ -13,7 +13,7 @@ interface PipelineStage {
 
 const PIPELINE_STAGES: PipelineStage[] = [
   { id: "overview", step: "01", label: "Upload & Overview", status: "active", phaseTag: "Phase 1" },
-  { id: "profiling", step: "02", label: "Data Profiling", status: "pending", phaseTag: "Phase 2" },
+  { id: "profiling", step: "02", label: "Data Profiling", status: "active", phaseTag: "Phase 2" },
   { id: "cleaning", step: "03", label: "Data Cleaning", status: "pending", phaseTag: "Phase 3" },
   { id: "preprocessing", step: "04", label: "Preprocessing", status: "pending", phaseTag: "Phase 3" },
   { id: "eda", step: "05", label: "Exploratory Analysis", status: "pending", phaseTag: "Phase 4" },
@@ -28,6 +28,8 @@ interface AppShellProps {
   activeDatasetId: string | null;
   onSelectDataset: (datasetId: string) => void;
   onNewUpload: () => void;
+  activeStage: "overview" | "profiling";
+  onSelectStage: (stage: string) => void;
   children: ReactNode;
 }
 
@@ -37,6 +39,8 @@ export function AppShell({
   activeDatasetId,
   onSelectDataset,
   onNewUpload,
+  activeStage,
+  onSelectStage,
   children,
 }: AppShellProps) {
   return (
@@ -52,7 +56,7 @@ export function AppShell({
               AI Dataset Intelligence
             </span>
             <span className="hidden rounded border border-[#25303D] bg-[#141A22] px-1.5 py-0.5 font-mono text-[10px] text-[#8B949E] sm:inline-block">
-              PHASE 1 · FOUNDATION
+              PHASE 2 · PROFILING
             </span>
           </div>
         </div>
@@ -103,17 +107,22 @@ export function AppShell({
               <nav className="space-y-0.5" aria-label="Workspace pipeline">
                 {PIPELINE_STAGES.map((stage) => {
                   const isActive = stage.status === "active";
+                  const selected = stage.id === activeStage;
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={stage.id}
-                      className={`flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs ${
-                        isActive
+                      disabled={!isActive || (stage.id === "profiling" && !activeDatasetId)}
+                      aria-current={selected ? "page" : undefined}
+                      onClick={() => onSelectStage(stage.id)}
+                      className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs ${
+                        selected
                           ? "border border-[#263242] bg-[#151D27] font-medium text-[#E6EDF3]"
-                          : "cursor-not-allowed text-[#5F6975]"
+                          : isActive ? "text-[#9BA5B1] hover:bg-[#151D27] disabled:opacity-50" : "cursor-not-allowed text-[#5F6975]"
                       }`}
                       title={
                         isActive
-                          ? "Active in Phase 1"
+                          ? "Open workspace stage"
                           : `Scheduled for ${stage.phaseTag} (not yet implemented)`
                       }
                     >
@@ -128,7 +137,7 @@ export function AppShell({
                           {stage.phaseTag}
                         </span>
                       )}
-                    </div>
+                    </button>
                   );
                 })}
               </nav>

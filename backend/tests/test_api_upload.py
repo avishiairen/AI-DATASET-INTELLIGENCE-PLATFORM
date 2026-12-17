@@ -100,6 +100,9 @@ def test_upload_excel_and_switch_sheet(client: TestClient) -> None:
     dataset_id = data["dataset"]["dataset_id"]
     assert data["dataset"]["active_sheet"] == "Inventory"
     assert data["dataset"]["sheet_names"] == ["Inventory", "Users"]
+    before = client.get(f"/api/v1/datasets/{dataset_id}/profile").json()
+    assert before["active_sheet"] == "Inventory"
+    assert before["row_count"] == 2
 
     switch_resp = client.post(
         f"/api/v1/datasets/{dataset_id}/sheet",
@@ -110,6 +113,9 @@ def test_upload_excel_and_switch_sheet(client: TestClient) -> None:
     assert switched["dataset"]["active_sheet"] == "Users"
     assert switched["dataset"]["row_count"] == 3
     assert [c["name"] for c in switched["dataset"]["columns"]] == ["country", "users"]
+    after = client.get(f"/api/v1/datasets/{dataset_id}/profile").json()
+    assert after["active_sheet"] == "Users"
+    assert after["row_count"] == 3
 
 
 def test_upload_rejects_bad_extension_and_empty_file(client: TestClient) -> None:
@@ -126,3 +132,23 @@ def test_upload_rejects_bad_extension_and_empty_file(client: TestClient) -> None
     )
     assert empty_file.status_code == 400
     assert empty_file.json()["error"]["code"] == "empty_dataset"
+
+
+def test_profile_uses_full_dataset_and_preserves_raw(client: TestClient, tmp_path: Path) -> None:
+    raw = b"amount,region\n1,North\n1,North\n2, South \n,\n"
+    result = client.post(
+        "/api/v1/datasets/upload?preview_limit=1",
+        files={"file": ("profile.csv", raw, "text/csv")},
+    )
+    assert result.status_code == 201
+    dataset_id = result.json()["dataset"]["dataset_id"]
+    response = client.get(f"/api/v1/datasets/{dataset_id}/profile")
+    assert response.status_code == 200
+    profile = response.json()
+    assert profile["row_count"] == 4
+    assert profile["missing_cells"] == 2
+    assert profile["duplicate_rows"] == 1
+    assert profile["whitespace_cells"] == 1
+    assert profile["quality_score"] == 78.75
+    assert (tmp_path / "datasets" / dataset_id / "raw" / "profile.csv").read_bytes() == raw
+    assert client.get("/api/v1/datasets/not-found/profile").status_code == 404

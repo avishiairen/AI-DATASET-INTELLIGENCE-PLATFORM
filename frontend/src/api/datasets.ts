@@ -2,6 +2,7 @@ import { apiRequest } from "./client";
 import type {
   DatasetListItem,
   DatasetMetadata,
+  DatasetProfile,
   DatasetPreviewResponse,
   DatasetUploadResponse,
   HealthResponse,
@@ -66,4 +67,8 @@ export function selectExcelSheet(
       body: JSON.stringify({ sheet_name: sheetName }),
     },
   );
+}
+
+export function getDatasetProfile(datasetId: string): Promise<DatasetProfile> {
+  return apiRequest<DatasetProfile>(`/datasets/${encodeURIComponent(datasetId)}/profile`);
 }

@@ -18,6 +18,8 @@ from app.schemas.dataset import (
     DatasetPreviewResponse,
     DatasetUploadResponse,
 )
+from app.schemas.profile import DatasetProfile
+from app.services.profiling import profile_dataset
 from app.services.ingestion import build_preview_rows, parse_dataset_bytes
 from app.storage.repository import LocalDatasetRepository
 
@@ -139,3 +141,9 @@ def select_excel_sheet(
         rows=rows,
     )
     return DatasetUploadResponse(dataset=updated_meta, preview=preview)
+
+
+@router.get("/{dataset_id}/profile", response_model=DatasetProfile)
+def get_dataset_profile(dataset_id: str, repo: RepoDep) -> DatasetProfile:
+    parsed = repo.load_raw_dataframe(dataset_id, settings.allowed_extensions)
+    return profile_dataset(parsed.dataframe, dataset_id, parsed.active_sheet)

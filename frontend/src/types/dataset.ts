@@ -63,3 +63,42 @@ export interface HealthResponse {
   version: string;
   phase: string;
 }
+
+export interface NumericProfile {
+  minimum: number | null;
+  maximum: number | null;
+  mean: number | null;
+  median: number | null;
+  std: number | null;
+  q1: number | null;
+  q3: number | null;
+  outlier_count: number;
+}
+
+export interface ColumnProfile {
+  name: string;
+  missing_count: number;
+  missing_percent: number;
+  distinct_count: number;
+  constant: boolean;
+  whitespace_count: number;
+  non_finite_count: number;
+  numeric: NumericProfile | null;
+}
+
+export interface DatasetProfile {
+  dataset_id: string;
+  active_sheet: string | null;
+  row_count: number;
+  column_count: number;
+  missing_cells: number;
+  duplicate_rows: number;
+  constant_columns: number;
+  whitespace_cells: number;
+  non_finite_cells: number;
+  quality_score: number;
+  completeness: number;
+  uniqueness: number;
+  finite_values: number;
+  columns: ColumnProfile[];
+}

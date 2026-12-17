@@ -27,7 +27,7 @@ ai-dataset-intelligence-platform/
         └── pages/                     # Workspace orchestration
 ```
 
-## Current Status: Phase 1 (Foundation & Ingestion)
+## Current Status: Phase 2 (Data Profiling)
 
 Implemented:
 - CSV ingestion with automatic encoding fallback (`utf-8-sig`, `utf-8`, `cp1252`, `latin-1`) and delimiter sniffing (`,`, `;`, `\t`, `|`).
@@ -37,8 +37,13 @@ Implemented:
 - Paginated JSON-safe dataset preview (`NaN`/`Inf`/`NaT` converted cleanly to `null`).
 - React + TypeScript workspace UI with drag-and-drop upload, dataset switcher, preview table, and column schema inspector.
 
+Implemented Phase 2 profiling:
+- Full active-sheet profiling: nulls/blank strings, exact duplicate rows, constant columns, padded strings, non-finite numeric values, basic statistics and IQR outliers.
+- Transparent heuristic score (60% completeness, 25% row uniqueness, 15% non-finite-cell-free rate). No automatic cleaning or raw-data changes.
+- Interactive Profiling tab and `GET /api/v1/datasets/{id}/profile`.
+
 Planned (Pending):
-- **Phase 2:** Automated data profiling & quality scoring (missingness, duplicates, constant columns, outliers, formatting issues), PostgreSQL persistence.
+- **Phase 2 (remaining):** PostgreSQL persistence.
 - **Phase 3:** Controlled data cleaning & ML-safe preprocessing engine with raw-vs-cleaned diff and transformation logs.
 - **Phase 4:** Plotly EDA & statistical relationship engine (Pearson/Spearman, multicollinearity, categorical/numerical tests).
 - **Phase 5:** Provider-abstracted LLM integration grounded strictly in computed statistics.
