@@ -88,7 +88,9 @@ class LocalDatasetRepository:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         return DatasetMetadata.model_validate(manifest["metadata"])
 
-    def load_raw_dataframe(self, dataset_id: str, allowed_extensions: tuple[str, ...]) -> ParsedDataset:
+    def load_raw_dataframe(
+        self, dataset_id: str, allowed_extensions: tuple[str, ...], sheet_name: str | None = None,
+    ) -> ParsedDataset:
         root = self._dataset_root(dataset_id)
         manifest_path = root / "manifest.json"
         if not manifest_path.exists():
@@ -105,7 +107,7 @@ class LocalDatasetRepository:
             metadata.original_filename,
             raw_bytes,
             allowed_extensions=allowed_extensions,
-            sheet_name=metadata.active_sheet,
+            sheet_name=sheet_name if sheet_name is not None else metadata.active_sheet,
         )
 
     def get_profile_bundle(

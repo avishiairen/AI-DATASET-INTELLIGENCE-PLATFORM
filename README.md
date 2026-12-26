@@ -27,7 +27,7 @@ ai-dataset-intelligence-platform/
         └── pages/                     # Workspace orchestration
 ```
 
-## Current Status: Phase 2 (Data Profiling)
+## Current Status: Phase 3 (Data Cleaning and Preprocessing)
 
 Implemented:
 - CSV ingestion with automatic encoding fallback (`utf-8-sig`, `utf-8`, `cp1252`, `latin-1`) and delimiter sniffing (`,`, `;`, `\t`, `|`).
@@ -43,9 +43,14 @@ Phase 2 profiling implementation:
 - Local versioned per-sheet profile cache, bounded server-side filters/pagination, and an integrated Profiling workspace with real-data visualizations.
 - See [Phase 2 methodology and verification](docs/phase-2.md) for scoring, statistical conventions, limitations and the three API endpoints.
 
+Phase 3 cleaning and preprocessing:
+- Preview-first missing-value treatment, duplicate removal, text/type conversion, optional IQR treatment, categorical one-hot encoding and numerical scaling.
+- Immutable raw data, per-sheet approved recipes with history/reset, real Phase 2 before/after quality metrics and CSV export.
+- Explicit ML mode fits learned parameters only on training feature groups, protects the target, and exports training and holdout separately.
+- See [Phase 3 workflow, API and limitations](docs/phase-3.md).
+
 Planned (Pending):
 - **Optional infrastructure:** PostgreSQL persistence when the deployment requires multi-user/database storage. The current local versioned cache avoids adding a database dependency.
-- **Phase 3:** Controlled data cleaning & ML-safe preprocessing engine with raw-vs-cleaned diff and transformation logs.
 - **Phase 4:** Plotly EDA & statistical relationship engine (Pearson/Spearman, multicollinearity, categorical/numerical tests).
 - **Phase 5:** Provider-abstracted LLM integration grounded strictly in computed statistics.
 - **Phase 6:** Export bundles, EDA/quality reports, Docker Compose deployment.

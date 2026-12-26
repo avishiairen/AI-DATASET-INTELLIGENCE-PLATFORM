@@ -14,8 +14,7 @@ interface PipelineStage {
 const PIPELINE_STAGES: PipelineStage[] = [
   { id: "overview", step: "01", label: "Upload & Overview", status: "active", phaseTag: "Phase 1" },
   { id: "profiling", step: "02", label: "Data Profiling", status: "active", phaseTag: "Phase 2" },
-  { id: "cleaning", step: "03", label: "Data Cleaning", status: "pending", phaseTag: "Phase 3" },
-  { id: "preprocessing", step: "04", label: "Preprocessing", status: "pending", phaseTag: "Phase 3" },
+  { id: "cleaning", step: "03", label: "Cleaning & Preprocessing", status: "active", phaseTag: "Phase 3" },
   { id: "eda", step: "05", label: "Exploratory Analysis", status: "pending", phaseTag: "Phase 4" },
   { id: "relationships", step: "06", label: "Relationships", status: "pending", phaseTag: "Phase 4" },
   { id: "ai", step: "07", label: "AI Insights", status: "pending", phaseTag: "Phase 5" },
@@ -28,7 +27,7 @@ interface AppShellProps {
   activeDatasetId: string | null;
   onSelectDataset: (datasetId: string) => void;
   onNewUpload: () => void;
-  activeStage: "overview" | "profiling";
+  activeStage: "overview" | "profiling" | "cleaning";
   onSelectStage: (stage: string) => void;
   children: ReactNode;
 }
@@ -56,7 +55,7 @@ export function AppShell({
               AI Dataset Intelligence
             </span>
             <span className="hidden rounded border border-[#25303D] bg-[#141A22] px-1.5 py-0.5 font-mono text-[10px] text-[#8B949E] sm:inline-block">
-              PHASE 2 · PROFILING
+              PHASE 3 - CLEANING
             </span>
           </div>
         </div>
@@ -112,7 +111,7 @@ export function AppShell({
                     <button
                       type="button"
                       key={stage.id}
-                      disabled={!isActive || (stage.id === "profiling" && !activeDatasetId)}
+                      disabled={!isActive || (stage.id !== "overview" && !activeDatasetId)}
                       aria-current={selected ? "page" : undefined}
                       onClick={() => onSelectStage(stage.id)}
                       className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs ${

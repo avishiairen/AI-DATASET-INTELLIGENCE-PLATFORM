@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Activity, AlertCircle, Columns3, Loader2, Table2 } from "lucide-react";
+import { Activity, AlertCircle, Columns3, Loader2, Sparkles, Table2 } from "lucide-react";
 import { ApiError } from "../api/client";
 import {
   checkHealth,
@@ -16,12 +16,13 @@ import type {
 } from "../types/dataset";
 import { ColumnSchemaTable } from "../components/dataset/ColumnSchemaTable";
 import { DataPreviewTable } from "../components/dataset/DataPreviewTable";
+import { DatasetCleaningPanel } from "../components/dataset/DatasetCleaningPanel";
 import { DatasetProfilePanel } from "../components/dataset/DatasetProfilePanel";
 import { DatasetOverview } from "../components/dataset/DatasetOverview";
 import { AppShell } from "../components/layout/AppShell";
 import { DatasetUploadZone } from "../components/upload/DatasetUploadZone";
 
-type WorkspaceTab = "preview" | "schema" | "profile";
+type WorkspaceTab = "preview" | "schema" | "profile" | "cleaning";
 
 export function WorkspacePage() {
   const [apiStatus, setApiStatus] = useState<"checking" | "online" | "offline">("checking");
@@ -154,10 +155,10 @@ export function WorkspacePage() {
       datasets={datasets}
       activeDatasetId={showUploadView ? null : activeDataset?.dataset_id ?? null}
       onSelectDataset={(id) => void handleSelectDataset(id)}
-      activeStage={showUploadView || activeTab !== "profile" ? "overview" : "profiling"}
+      activeStage={showUploadView ? "overview" : activeTab === "profile" ? "profiling" : activeTab === "cleaning" ? "cleaning" : "overview"}
       onSelectStage={(stage) => {
         if (stage === "overview") setActiveTab("preview");
-        else if (activeDataset) { setShowUploadView(false); setActiveTab("profile"); }
+        else if (activeDataset) { setShowUploadView(false); setActiveTab(stage === "cleaning" ? "cleaning" : "profile"); }
       }}
       onNewUpload={() => {
         setErrorMessage(null);
@@ -248,6 +249,11 @@ export function WorkspacePage() {
                 className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition ${activeTab === "profile" ? "border-sky-400 text-[#E6EDF3]" : "border-transparent text-[#8B949E] hover:text-[#D2DAE2]"}`}>
                 <Activity className="h-3.5 w-3.5" /> Data Profiling
               </button>
+              <button type="button" role="tab" aria-selected={activeTab === "cleaning"}
+                onClick={() => setActiveTab("cleaning")}
+                className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition ${activeTab === "cleaning" ? "border-sky-400 text-[#E6EDF3]" : "border-transparent text-[#8B949E] hover:text-[#D2DAE2]"}`}>
+                <Sparkles className="h-3.5 w-3.5" /> Cleaning & Preprocessing
+              </button>
             </div>
           </div>
 
@@ -260,6 +266,8 @@ export function WorkspacePage() {
             />
           ) : activeTab === "profile" ? (
             <DatasetProfilePanel key={`${activeDataset.dataset_id}:${activeDataset.active_sheet ?? ""}`} dataset={activeDataset} />
+          ) : activeTab === "cleaning" ? (
+            <DatasetCleaningPanel key={`${activeDataset.dataset_id}:${activeDataset.active_sheet ?? ""}`} dataset={activeDataset} />
           ) : (
             <ColumnSchemaTable
               columns={activeDataset.columns}
