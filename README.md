@@ -27,7 +27,7 @@ ai-dataset-intelligence-platform/
         └── pages/                     # Workspace orchestration
 ```
 
-## Current Status: Phase 3 (Data Cleaning and Preprocessing)
+## Current Status: Phase 4 (Exploratory Data Analysis)
 
 Implemented:
 - CSV ingestion with automatic encoding fallback (`utf-8-sig`, `utf-8`, `cp1252`, `latin-1`) and delimiter sniffing (`,`, `;`, `\t`, `|`).
@@ -49,9 +49,14 @@ Phase 3 cleaning and preprocessing:
 - Explicit ML mode fits learned parameters only on training feature groups, protects the target, and exports training and holdout separately.
 - See [Phase 3 workflow, API and limitations](docs/phase-3.md).
 
+Phase 4 exploratory analysis:
+- Original/cleaned distributions, histograms, box plots, categorical frequencies, scatter and grouped comparisons.
+- Pearson/Spearman heatmaps with pairwise observation counts, VIF, and appropriate relationship statistics, effect sizes and reproducible permutation p-values.
+- Read-only per-sheet analysis with training-only EDA in ML mode; no new dependencies.
+- See [Phase 4 methodology, API and limitations](docs/phase-4.md).
+
 Planned (Pending):
 - **Optional infrastructure:** PostgreSQL persistence when the deployment requires multi-user/database storage. The current local versioned cache avoids adding a database dependency.
-- **Phase 4:** Plotly EDA & statistical relationship engine (Pearson/Spearman, multicollinearity, categorical/numerical tests).
 - **Phase 5:** Provider-abstracted LLM integration grounded strictly in computed statistics.
 - **Phase 6:** Export bundles, EDA/quality reports, Docker Compose deployment.
 

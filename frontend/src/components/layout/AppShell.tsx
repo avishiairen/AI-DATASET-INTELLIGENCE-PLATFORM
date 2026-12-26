@@ -15,10 +15,10 @@ const PIPELINE_STAGES: PipelineStage[] = [
   { id: "overview", step: "01", label: "Upload & Overview", status: "active", phaseTag: "Phase 1" },
   { id: "profiling", step: "02", label: "Data Profiling", status: "active", phaseTag: "Phase 2" },
   { id: "cleaning", step: "03", label: "Cleaning & Preprocessing", status: "active", phaseTag: "Phase 3" },
-  { id: "eda", step: "05", label: "Exploratory Analysis", status: "pending", phaseTag: "Phase 4" },
-  { id: "relationships", step: "06", label: "Relationships", status: "pending", phaseTag: "Phase 4" },
-  { id: "ai", step: "07", label: "AI Insights", status: "pending", phaseTag: "Phase 5" },
-  { id: "export", step: "08", label: "Export & Reports", status: "pending", phaseTag: "Phase 6" },
+  { id: "eda", step: "04", label: "Exploratory Analysis", status: "active", phaseTag: "Phase 4" },
+  { id: "relationships", step: "05", label: "Relationships", status: "active", phaseTag: "Phase 4" },
+  { id: "ai", step: "06", label: "AI Insights", status: "pending", phaseTag: "Phase 5" },
+  { id: "export", step: "07", label: "Export & Reports", status: "pending", phaseTag: "Phase 6" },
 ];
 
 interface AppShellProps {
@@ -27,7 +27,7 @@ interface AppShellProps {
   activeDatasetId: string | null;
   onSelectDataset: (datasetId: string) => void;
   onNewUpload: () => void;
-  activeStage: "overview" | "profiling" | "cleaning";
+  activeStage: "overview" | "profiling" | "cleaning" | "eda" | "relationships";
   onSelectStage: (stage: string) => void;
   children: ReactNode;
 }
@@ -55,7 +55,7 @@ export function AppShell({
               AI Dataset Intelligence
             </span>
             <span className="hidden rounded border border-[#25303D] bg-[#141A22] px-1.5 py-0.5 font-mono text-[10px] text-[#8B949E] sm:inline-block">
-              PHASE 3 - CLEANING
+              PHASE 4 - EDA
             </span>
           </div>
         </div>

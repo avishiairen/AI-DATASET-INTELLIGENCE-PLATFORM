@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Activity, AlertCircle, Columns3, Loader2, Sparkles, Table2 } from "lucide-react";
+import { Activity, AlertCircle, ChartNoAxesColumnIncreasing, Columns3, Loader2, Network, Sparkles, Table2 } from "lucide-react";
 import { ApiError } from "../api/client";
 import {
   checkHealth,
@@ -16,13 +16,14 @@ import type {
 } from "../types/dataset";
 import { ColumnSchemaTable } from "../components/dataset/ColumnSchemaTable";
 import { DataPreviewTable } from "../components/dataset/DataPreviewTable";
+import { DatasetEdaPanel } from "../components/dataset/DatasetEdaPanel";
 import { DatasetCleaningPanel } from "../components/dataset/DatasetCleaningPanel";
 import { DatasetProfilePanel } from "../components/dataset/DatasetProfilePanel";
 import { DatasetOverview } from "../components/dataset/DatasetOverview";
 import { AppShell } from "../components/layout/AppShell";
 import { DatasetUploadZone } from "../components/upload/DatasetUploadZone";
 
-type WorkspaceTab = "preview" | "schema" | "profile" | "cleaning";
+type WorkspaceTab = "preview" | "schema" | "profile" | "cleaning" | "eda" | "relationships";
 
 export function WorkspacePage() {
   const [apiStatus, setApiStatus] = useState<"checking" | "online" | "offline">("checking");
@@ -155,10 +156,10 @@ export function WorkspacePage() {
       datasets={datasets}
       activeDatasetId={showUploadView ? null : activeDataset?.dataset_id ?? null}
       onSelectDataset={(id) => void handleSelectDataset(id)}
-      activeStage={showUploadView ? "overview" : activeTab === "profile" ? "profiling" : activeTab === "cleaning" ? "cleaning" : "overview"}
+      activeStage={showUploadView ? "overview" : activeTab === "profile" ? "profiling" : activeTab === "cleaning" || activeTab === "eda" || activeTab === "relationships" ? activeTab : "overview"}
       onSelectStage={(stage) => {
         if (stage === "overview") setActiveTab("preview");
-        else if (activeDataset) { setShowUploadView(false); setActiveTab(stage === "cleaning" ? "cleaning" : "profile"); }
+        else if (activeDataset) { setShowUploadView(false); setActiveTab(stage === "cleaning" || stage === "eda" || stage === "relationships" ? stage : "profile"); }
       }}
       onNewUpload={() => {
         setErrorMessage(null);
@@ -254,6 +255,16 @@ export function WorkspacePage() {
                 className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition ${activeTab === "cleaning" ? "border-sky-400 text-[#E6EDF3]" : "border-transparent text-[#8B949E] hover:text-[#D2DAE2]"}`}>
                 <Sparkles className="h-3.5 w-3.5" /> Cleaning & Preprocessing
               </button>
+              <button type="button" role="tab" aria-selected={activeTab === "eda"}
+                onClick={() => setActiveTab("eda")}
+                className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition ${activeTab === "eda" ? "border-sky-400 text-[#E6EDF3]" : "border-transparent text-[#8B949E] hover:text-[#D2DAE2]"}`}>
+                <ChartNoAxesColumnIncreasing className="h-3.5 w-3.5" /> Exploratory Analysis
+              </button>
+              <button type="button" role="tab" aria-selected={activeTab === "relationships"}
+                onClick={() => setActiveTab("relationships")}
+                className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition ${activeTab === "relationships" ? "border-sky-400 text-[#E6EDF3]" : "border-transparent text-[#8B949E] hover:text-[#D2DAE2]"}`}>
+                <Network className="h-3.5 w-3.5" /> Relationships
+              </button>
             </div>
           </div>
 
@@ -268,6 +279,8 @@ export function WorkspacePage() {
             <DatasetProfilePanel key={`${activeDataset.dataset_id}:${activeDataset.active_sheet ?? ""}`} dataset={activeDataset} />
           ) : activeTab === "cleaning" ? (
             <DatasetCleaningPanel key={`${activeDataset.dataset_id}:${activeDataset.active_sheet ?? ""}`} dataset={activeDataset} />
+          ) : activeTab === "eda" || activeTab === "relationships" ? (
+            <DatasetEdaPanel key={`${activeDataset.dataset_id}:${activeDataset.active_sheet ?? ""}:${activeTab}`} dataset={activeDataset} stage={activeTab} />
           ) : (
             <ColumnSchemaTable
               columns={activeDataset.columns}
