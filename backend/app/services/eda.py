@@ -272,7 +272,7 @@ def relationship(frame: pd.DataFrame, x_name: str, y_name: str, method: str) -> 
     mask = valid(x) & valid(y)
     x, y = x[mask], y[mask]
     n = len(x)
-    common = dict(x=x_name, y=y_name, valid_count=n, excluded_count=len(frame) - n)
+    common = {"x": x_name, "y": y_name, "valid_count": n, "excluded_count": len(frame) - n}
     if x_kind == y_kind == "numerical":
         a, b = array(x), array(y)
         fit_a, fit_b = (ranks(a), ranks(b)) if method == "spearman" else (a, b)
