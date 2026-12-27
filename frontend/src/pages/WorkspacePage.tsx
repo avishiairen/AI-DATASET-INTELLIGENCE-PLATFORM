@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, Columns3, Loader2, Table2 } from "lucide-react";
+import { Activity, AlertCircle, ChartNoAxesColumnIncreasing, Columns3, FileDown, Loader2, Network, Sparkles, Lightbulb, Table2 } from "lucide-react";
 import { ApiError } from "../api/client";
 import {
   checkHealth,
@@ -16,11 +16,15 @@ import type {
 } from "../types/dataset";
 import { ColumnSchemaTable } from "../components/dataset/ColumnSchemaTable";
 import { DataPreviewTable } from "../components/dataset/DataPreviewTable";
+import { DatasetInsightsPanel } from "../components/dataset/DatasetInsightsPanel";
+import { DatasetEdaPanel } from "../components/dataset/DatasetEdaPanel";
+import { DatasetCleaningPanel } from "../components/dataset/DatasetCleaningPanel";
+import { DatasetProfilePanel } from "../components/dataset/DatasetProfilePanel";
 import { DatasetOverview } from "../components/dataset/DatasetOverview";
 import { AppShell } from "../components/layout/AppShell";
 import { DatasetUploadZone } from "../components/upload/DatasetUploadZone";
 
-type WorkspaceTab = "preview" | "schema";
+type WorkspaceTab = "preview" | "schema" | "profile" | "cleaning" | "eda" | "relationships" | "ai" | "export";
 
 export function WorkspacePage() {
   const [apiStatus, setApiStatus] = useState<"checking" | "online" | "offline">("checking");
@@ -73,7 +77,7 @@ export function WorkspacePage() {
         setActiveDataset(result.dataset);
         setPreview(result.preview);
         setShowUploadView(false);
-        setActiveTab("preview");
+        setActiveTab("profile");
         await refreshDatasetList();
       } catch (err) {
         const msg =
@@ -153,6 +157,11 @@ export function WorkspacePage() {
       datasets={datasets}
       activeDatasetId={showUploadView ? null : activeDataset?.dataset_id ?? null}
       onSelectDataset={(id) => void handleSelectDataset(id)}
+      activeStage={showUploadView ? "overview" : activeTab === "profile" ? "profiling" : activeTab === "cleaning" || activeTab === "eda" || activeTab === "relationships" || activeTab === "ai" || activeTab === "export" ? activeTab : "overview"}
+      onSelectStage={(stage) => {
+        if (stage === "overview") setActiveTab("preview");
+        else if (activeDataset) { setShowUploadView(false); setActiveTab(stage === "cleaning" || stage === "eda" || stage === "relationships" || stage === "ai" || stage === "export" ? stage : "profile"); }
+      }}
       onNewUpload={() => {
         setErrorMessage(null);
         setShowUploadView(true);
@@ -206,9 +215,9 @@ export function WorkspacePage() {
             </div>
           )}
 
-          {/* Phase 1 Workspace Tabs */}
+          {/* Workspace tabs */}
           <div className="flex items-center justify-between border-b border-[#212832]">
-            <div className="flex gap-1" role="tablist">
+            <div className="flex flex-wrap gap-1" role="tablist">
               <button
                 type="button"
                 role="tab"
@@ -237,6 +246,36 @@ export function WorkspacePage() {
                 <Columns3 className="h-3.5 w-3.5" />
                 <span>Column Schema ({activeDataset.column_count})</span>
               </button>
+              <button type="button" role="tab" aria-selected={activeTab === "profile"}
+                onClick={() => setActiveTab("profile")}
+                className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition ${activeTab === "profile" ? "border-sky-400 text-[#E6EDF3]" : "border-transparent text-[#8B949E] hover:text-[#D2DAE2]"}`}>
+                <Activity className="h-3.5 w-3.5" /> Data Profiling
+              </button>
+              <button type="button" role="tab" aria-selected={activeTab === "cleaning"}
+                onClick={() => setActiveTab("cleaning")}
+                className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition ${activeTab === "cleaning" ? "border-sky-400 text-[#E6EDF3]" : "border-transparent text-[#8B949E] hover:text-[#D2DAE2]"}`}>
+                <Sparkles className="h-3.5 w-3.5" /> Cleaning & Preprocessing
+              </button>
+              <button type="button" role="tab" aria-selected={activeTab === "eda"}
+                onClick={() => setActiveTab("eda")}
+                className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition ${activeTab === "eda" ? "border-sky-400 text-[#E6EDF3]" : "border-transparent text-[#8B949E] hover:text-[#D2DAE2]"}`}>
+                <ChartNoAxesColumnIncreasing className="h-3.5 w-3.5" /> Exploratory Analysis
+              </button>
+              <button type="button" role="tab" aria-selected={activeTab === "relationships"}
+                onClick={() => setActiveTab("relationships")}
+                className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition ${activeTab === "relationships" ? "border-sky-400 text-[#E6EDF3]" : "border-transparent text-[#8B949E] hover:text-[#D2DAE2]"}`}>
+                <Network className="h-3.5 w-3.5" /> Relationships
+              </button>
+              <button type="button" role="tab" aria-selected={activeTab === "ai"}
+                onClick={() => setActiveTab("ai")}
+                className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition ${activeTab === "ai" ? "border-sky-400 text-[#E6EDF3]" : "border-transparent text-[#8B949E] hover:text-[#D2DAE2]"}`}>
+                <Lightbulb className="h-3.5 w-3.5" /> AI Insights
+              </button>
+              <button type="button" role="tab" aria-selected={activeTab === "export"}
+                onClick={() => setActiveTab("export")}
+                className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition ${activeTab === "export" ? "border-sky-400 text-[#E6EDF3]" : "border-transparent text-[#8B949E] hover:text-[#D2DAE2]"}`}>
+                <FileDown className="h-3.5 w-3.5" /> Export & Reports
+              </button>
             </div>
           </div>
 
@@ -247,6 +286,14 @@ export function WorkspacePage() {
               isLoading={isLoadingPreview}
               onPageChange={handlePageChange}
             />
+          ) : activeTab === "profile" ? (
+            <DatasetProfilePanel key={`${activeDataset.dataset_id}:${activeDataset.active_sheet ?? ""}`} dataset={activeDataset} />
+          ) : activeTab === "cleaning" ? (
+            <DatasetCleaningPanel key={`${activeDataset.dataset_id}:${activeDataset.active_sheet ?? ""}`} dataset={activeDataset} />
+          ) : activeTab === "eda" || activeTab === "relationships" ? (
+            <DatasetEdaPanel key={`${activeDataset.dataset_id}:${activeDataset.active_sheet ?? ""}:${activeTab}`} dataset={activeDataset} stage={activeTab} />
+          ) : activeTab === "ai" || activeTab === "export" ? (
+            <DatasetInsightsPanel key={`${activeDataset.dataset_id}:${activeDataset.active_sheet ?? ""}:${activeTab}`} dataset={activeDataset} stage={activeTab} />
           ) : (
             <ColumnSchemaTable
               columns={activeDataset.columns}

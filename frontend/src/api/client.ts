@@ -1,4 +1,4 @@
-const API_BASE_URL =
+export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") || "/api/v1";
 
 export class ApiError extends Error {
@@ -49,3 +49,4 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
 
   return (await response.json()) as T;
 }
+

@@ -1,5 +1,7 @@
 from pathlib import Path
+from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,6 +26,9 @@ class Settings(BaseSettings):
     allowed_extensions: tuple[str, ...] = (".csv", ".xlsx", ".xls")
     default_preview_rows: int = 100
     max_preview_rows: int = 500
+    llm_provider: Literal["gemini", "disabled"] = "gemini"
+    llm_api_key: SecretStr | None = None
+    llm_model: str = "gemini-helium"
 
     @property
     def max_upload_size_bytes(self) -> int:
