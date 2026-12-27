@@ -96,6 +96,22 @@ class CleaningWorkspace:
             frame, _ = transform(frame, entry.operation, config, training)
         return frame, training
 
+    def analysis_frame(self, source: str, revision: str | None = None):
+        """One recipe snapshot for read-only EDA, insights and export."""
+        recipe = self.recipe()
+        if revision is not None and recipe.revision != revision:
+            raise conflict()
+        config = recipe.config or FitConfig()
+        if source == "cleaned":
+            frame, training = self.replay(recipe, config)
+        else:
+            frame = self.raw
+            training = split_training(frame, config)
+        training_only = config.mode == "ml"
+        if training_only:
+            frame = frame.loc[training.intersection(frame.index)]
+        return frame, recipe, training_only
+
     def view(self, frame: pd.DataFrame, config: FitConfig, training: pd.Index) -> Snapshot:
         if config.mode == "ml":
             frame = frame.loc[training.intersection(frame.index)]
