@@ -3,7 +3,6 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.api.routes.datasets import RepoDep
-from app.schemas.cleaning import FitConfig
 from app.schemas.eda import (
     CorrelationMatrix,
     Distribution,
@@ -14,26 +13,14 @@ from app.schemas.eda import (
     VifResult,
 )
 from app.services import eda
-from app.services.cleaning import split_training
-from app.storage.cleaning import CleaningWorkspace, conflict
+from app.storage.cleaning import CleaningWorkspace
 
 router = APIRouter(prefix="/datasets/{dataset_id}/eda", tags=["eda"])
 
 
 def load_frame(repo, dataset_id, sheet_name, source, revision=None):
     workspace = CleaningWorkspace(repo, dataset_id, sheet_name)
-    recipe = workspace.recipe()
-    if revision is not None and recipe.revision != revision:
-        raise conflict()
-    config = recipe.config or FitConfig()
-    if source == "cleaned":
-        frame, training = workspace.replay(recipe, config)
-    else:
-        frame = workspace.raw
-        training = split_training(frame, config)
-    training_only = config.mode == "ml"
-    if training_only:
-        frame = frame.loc[training.intersection(frame.index)]
+    frame, recipe, training_only = workspace.analysis_frame(source, revision)
     return frame, recipe.revision, training_only
 
 

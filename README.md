@@ -27,7 +27,7 @@ ai-dataset-intelligence-platform/
         └── pages/                     # Workspace orchestration
 ```
 
-## Current Status: Phase 4 (Exploratory Data Analysis)
+## Current Status: Phases 1–6 implemented
 
 Implemented:
 - CSV ingestion with automatic encoding fallback (`utf-8-sig`, `utf-8`, `cp1252`, `latin-1`) and delimiter sniffing (`,`, `;`, `\t`, `|`).
@@ -55,10 +55,15 @@ Phase 4 exploratory analysis:
 - Read-only per-sheet analysis with training-only EDA in ML mode; no new dependencies.
 - See [Phase 4 methodology, API and limitations](docs/phase-4.md).
 
-Planned (Pending):
-- **Optional infrastructure:** PostgreSQL persistence when the deployment requires multi-user/database storage. The current local versioned cache avoids adding a database dependency.
-- **Phase 5:** Provider-abstracted LLM integration grounded strictly in computed statistics.
-- **Phase 6:** Export bundles, EDA/quality reports, Docker Compose deployment.
+Phase 5 insights:
+- Evidence-backed findings with measured quality and relationship statistics, scope and recommended actions.
+- Optional Gemini prioritization only after explicit approval; sends aggregate detector metadata, validates evidence IDs and falls back to local findings without an API key.
+- No free-form AI-generated numerical claims, automatic cleaning or model training.
+
+Phase 6 export and deployment:
+- Self-contained HTML report, source-scoped CSV, ZIP bundle with full profile, evidence, recipe and manifest.
+- Docker Compose production frontend and FastAPI backend, persistent local dataset volume, loopback-only access.
+- See [Phases 5–6 methodology, API, configuration and limitations](docs/phase-5-6.md).
 
 ## Running Locally
 
@@ -81,6 +86,16 @@ npm run dev
 ```
 
 Open `http://localhost:5173`. Vite proxies `/api/*` requests directly to `http://127.0.0.1:8000`.
+
+## Running with Docker Compose
+
+From the repository root:
+
+```powershell
+docker compose up --build -d --wait
+```
+
+Open http://localhost:8080. Use `docker compose down` to stop while preserving the named dataset volume. The frontend proxies API traffic to the backend; no separate database or runtime API URL is required. Optional AI ranking uses `LLM_API_KEY` and `LLM_MODEL` in the backend environment (see `.env.example`); no key is required for local analysis and reporting. This is a local single-user application, not a public authenticated service.
 
 ## Running Tests & Checks
 

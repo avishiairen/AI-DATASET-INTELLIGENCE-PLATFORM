@@ -17,8 +17,8 @@ const PIPELINE_STAGES: PipelineStage[] = [
   { id: "cleaning", step: "03", label: "Cleaning & Preprocessing", status: "active", phaseTag: "Phase 3" },
   { id: "eda", step: "04", label: "Exploratory Analysis", status: "active", phaseTag: "Phase 4" },
   { id: "relationships", step: "05", label: "Relationships", status: "active", phaseTag: "Phase 4" },
-  { id: "ai", step: "06", label: "AI Insights", status: "pending", phaseTag: "Phase 5" },
-  { id: "export", step: "07", label: "Export & Reports", status: "pending", phaseTag: "Phase 6" },
+  { id: "ai", step: "06", label: "AI Insights", status: "active", phaseTag: "Phase 5" },
+  { id: "export", step: "07", label: "Export & Reports", status: "active", phaseTag: "Phase 6" },
 ];
 
 interface AppShellProps {
@@ -27,7 +27,7 @@ interface AppShellProps {
   activeDatasetId: string | null;
   onSelectDataset: (datasetId: string) => void;
   onNewUpload: () => void;
-  activeStage: "overview" | "profiling" | "cleaning" | "eda" | "relationships";
+  activeStage: "overview" | "profiling" | "cleaning" | "eda" | "relationships" | "ai" | "export";
   onSelectStage: (stage: string) => void;
   children: ReactNode;
 }
@@ -55,7 +55,7 @@ export function AppShell({
               AI Dataset Intelligence
             </span>
             <span className="hidden rounded border border-[#25303D] bg-[#141A22] px-1.5 py-0.5 font-mono text-[10px] text-[#8B949E] sm:inline-block">
-              PHASE 4 - EDA
+              DATA INTELLIGENCE WORKSPACE
             </span>
           </div>
         </div>
