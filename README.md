@@ -1,111 +1,130 @@
 # AI Dataset Intelligence Platform
 
-An industry-grade Data Science and AI Engineering workspace for automated dataset ingestion, quality profiling, controlled data cleaning, preprocessing, exploratory analysis, statistical relationship discovery, and evidence-backed AI explanations.
+[![Platform checks](https://github.com/avishiairen/AI-DATASET-INTELLIGENCE-PLATFORM/actions/workflows/phase2-checks.yml/badge.svg?branch=main)](https://github.com/avishiairen/AI-DATASET-INTELLIGENCE-PLATFORM/actions/workflows/phase2-checks.yml)
 
-## Architecture Overview
+A local-first data analysis workspace that takes a raw CSV or Excel file through profiling, quality assessment, approved data cleaning, exploratory analysis, evidence-backed insights and export. It makes the intermediate decisions visible instead of treating data preparation as a black box.
 
-```
-ai-dataset-intelligence-platform/
-├── backend/
-│   ├── pyproject.toml                 # Managed with uv
-│   └── app/
-│       ├── main.py                    # FastAPI app factory, CORS, structured error handlers
-│       ├── core/                      # Configuration & domain exceptions
-│       ├── api/routes/                # Versioned REST endpoints (/api/v1/health, /datasets)
-│       ├── schemas/                   # Pydantic v2 request/response contracts
-│       ├── services/
-│       │   ├── ingestion.py           # CSV (encoding/delimiter detection) & Excel parsing
-│       │   └── type_detector.py       # Semantic column inference (numerical, categorical, datetime, text, boolean)
-│       └── storage/
-│           └── repository.py          # Immutable raw file archiving + JSON manifest persistence
-└── frontend/
-    ├── package.json                   # React 19, TypeScript, Vite, Tailwind CSS v4
-    └── src/
-        ├── api/                       # Typed HTTP client & dataset endpoints
-        ├── types/                     # TypeScript interfaces aligned with backend schemas
-        ├── components/                # Layout shell, upload dropzone, overview, preview & schema tables
-        └── pages/                     # Workspace orchestration
-```
+**React · TypeScript · FastAPI · Python · Pandas**
 
-## Current Status: Phases 1–6 implemented
+## What it does
 
-Implemented:
-- CSV ingestion with automatic encoding fallback (`utf-8-sig`, `utf-8`, `cp1252`, `latin-1`) and delimiter sniffing (`,`, `;`, `\t`, `|`).
-- Excel ingestion (`.xlsx`, `.xls`) with multi-sheet discovery and live worksheet switching.
-- Immutable raw file archival (`backend/storage/datasets/<id>/raw/`).
-- Semantic column classification (`numerical`, `categorical`, `datetime`, `text`, `boolean`) with explicit detection rationale, null counts, unique counts, and sample values.
-- Paginated JSON-safe dataset preview (`NaN`/`Inf`/`NaT` converted cleanly to `null`).
-- React + TypeScript workspace UI with drag-and-drop upload, dataset switcher, preview table, and column schema inspector.
+| Phase | Capability |
+| --- | --- |
+| 1. Ingestion | CSV encoding and delimiter detection, Excel sheet selection, column type inference, paginated preview and immutable raw-file storage. |
+| 2. Profiling | Numerical, categorical, datetime and text statistics; missing values, duplicates, anomaly candidates, explainable quality scores and actionable issues. |
+| 3. Cleaning | Preview and approve missing-value strategies, deduplication, text/type conversion, outlier treatment, one-hot encoding and scaling. Compare quality before and after, inspect history, reset or export. |
+| 4. Exploratory analysis | Distributions, box plots, scatter plots, group comparisons, Pearson/Spearman correlations, VIF, relationship statistics and effect sizes. |
+| 5. Insights | Prioritized findings based on measured evidence, with optional Gemini ranking after explicit consent. Local insights work without an API key. |
+| 6. Reporting | Download HTML reports, CSV files or a ZIP bundle with data, profile, insights, transformation history and provenance. |
 
-Phase 2 profiling implementation:
-- Full active-sheet numerical, categorical, datetime and text profiles, memory and type distribution, missingness, exact duplicate records, mixed representations, constant/near-constant columns, identifier candidates, suspicious labels and IQR/Z-score anomaly candidates.
-- Explainable structural quality assessment with explicitly indicative/unmeasurable dimensions, severity-grouped issues and recommendations; no automatic cleaning.
-- Local versioned per-sheet profile cache, bounded server-side filters/pagination, and an integrated Profiling workspace with real-data visualizations.
-- See [Phase 2 methodology and verification](docs/phase-2.md) for scoring, statistical conventions, limitations and the three API endpoints.
+Original data is preserved. In ML preprocessing mode, learned parameters are fitted on training features only, the target is protected, and training and holdout exports are separate. EDA, insights and reports use the training scope in this mode; initial raw profiling is full-data exploration.
 
-Phase 3 cleaning and preprocessing:
-- Preview-first missing-value treatment, duplicate removal, text/type conversion, optional IQR treatment, categorical one-hot encoding and numerical scaling.
-- Immutable raw data, per-sheet approved recipes with history/reset, real Phase 2 before/after quality metrics and CSV export.
-- Explicit ML mode fits learned parameters only on training feature groups, protects the target, and exports training and holdout separately.
-- See [Phase 3 workflow, API and limitations](docs/phase-3.md).
+## Quick start
 
-Phase 4 exploratory analysis:
-- Original/cleaned distributions, histograms, box plots, categorical frequencies, scatter and grouped comparisons.
-- Pearson/Spearman heatmaps with pairwise observation counts, VIF, and appropriate relationship statistics, effect sizes and reproducible permutation p-values.
-- Read-only per-sheet analysis with training-only EDA in ML mode; no new dependencies.
-- See [Phase 4 methodology, API and limitations](docs/phase-4.md).
-
-Phase 5 insights:
-- Evidence-backed findings with measured quality and relationship statistics, scope and recommended actions.
-- Optional Gemini prioritization only after explicit approval; sends aggregate detector metadata, validates evidence IDs and falls back to local findings without an API key.
-- No free-form AI-generated numerical claims, automatic cleaning or model training.
-
-Phase 6 export and deployment:
-- Self-contained HTML report, source-scoped CSV, ZIP bundle with full profile, evidence, recipe and manifest.
-- Docker Compose production frontend and FastAPI backend, persistent local dataset volume, loopback-only access.
-- See [Phases 5–6 methodology, API, configuration and limitations](docs/phase-5-6.md).
-
-## Running Locally
-
-### 1. Backend (FastAPI)
+Clone the repository:
 
 ```powershell
-cd backend
-uv sync
-uv run uvicorn app.main:app --reload --port 8000
+git clone https://github.com/avishiairen/AI-DATASET-INTELLIGENCE-PLATFORM.git
+cd AI-DATASET-INTELLIGENCE-PLATFORM
 ```
 
-API docs are available at `http://localhost:8000/docs`.
+Choose either option below. Docker and an AI API key are **not required**.
 
-### 2. Frontend (React + Vite)
+### Option A — Docker Compose
 
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173`. Vite proxies `/api/*` requests directly to `http://127.0.0.1:8000`.
-
-## Running with Docker Compose
-
-From the repository root:
+Requires Docker Desktop (Windows/macOS) or Docker Engine with Compose. Start Docker and wait for its engine to be ready. From the repository root:
 
 ```powershell
 docker compose up --build -d --wait
 ```
 
-Open http://localhost:8080. Use `docker compose down` to stop while preserving the named dataset volume. The frontend proxies API traffic to the backend; no separate database or runtime API URL is required. Optional AI ranking uses `LLM_API_KEY` and `LLM_MODEL` in the backend environment (see `.env.example`); no key is required for local analysis and reporting. This is a local single-user application, not a public authenticated service.
+Open [http://localhost:8080](http://localhost:8080). This starts the frontend and backend together, using a persistent local dataset volume and a same-origin API proxy.
 
-## Running Tests & Checks
+Stop the application using `docker compose down` (stored datasets are retained). Only use `docker compose down -v` if you intend to delete the stored datasets.
+
+### Option B — Run without Docker
+
+Requires Python 3.12, [uv](https://docs.astral.sh/uv/), and Node.js 22 with npm.
+
+Open two terminals at the repository root.
+
+**Terminal 1 — backend**
 
 ```powershell
-# Backend tests & linter
 cd backend
+uv sync --locked --python 3.12
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+**Terminal 2 — frontend**
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173). API documentation is available at [http://localhost:8000/docs](http://localhost:8000/docs); the Vite development server proxies API requests automatically.
+
+## Try the workflow
+
+1. Upload [sample_data/customer_transactions.csv](sample_data/customer_transactions.csv).
+2. Inspect the dataset overview and profiling workspace. The sample contains 8 rows, 7 columns and 2 missing cells.
+3. In cleaning, preview a median imputation for `order_amount`. Review the change and approve it; this leaves one missing cell.
+4. Explore distributions and relationships using the original or cleaned data.
+5. Open AI Insights for locally computed evidence and recommendations.
+6. In Export & Reports, choose the data source and download the HTML, CSV or ZIP report.
+
+## Architecture
+
+```text
+frontend/          React, TypeScript, Vite and Tailwind CSS
+  src/api/         Typed API client
+  src/components/  Workspace views and reusable UI
+  src/pages/       Dataset workflow
+backend/           FastAPI and Python, managed with uv
+  app/api/         Versioned REST routes (/api/v1)
+  app/schemas/     Pydantic response and request contracts
+  app/services/    Ingestion, profiling, cleaning, EDA, insights and reports
+  app/storage/     Raw files, metadata, approved recipes and profile cache
+  tests/           Calculation and API integration tests
+docs/              Statistical methods, supported operations and limitations
+sample_data/       Example dataset
+compose.yaml       Optional local container setup
+```
+
+The application stores data on the local filesystem; there is no database to install. Ingestion accepts CSV, XLSX and XLS files up to 50 MB by default.
+
+## Optional AI configuration
+
+See [`.env.example`](.env.example). For Docker, copy the relevant settings to a root `.env`; for manual runs, put backend settings in `backend/.env`. Set `LLM_PROVIDER=gemini`, `LLM_API_KEY` and optionally `LLM_MODEL` to an available model for your account.
+
+The provider is used only when you explicitly approve the optional ranking request. It receives aggregate detector metadata, not raw rows, column names or file names, and may only reorder validated evidence IDs. Aggregate statistics can still be sensitive. The app does not generate new numerical claims through the model. Never commit keys or place them in frontend configuration.
+
+## Tests and project documentation
+
+From separate terminals starting at the repository root:
+
+```powershell
+cd backend
+uv sync --locked --python 3.12
 uv run pytest -v
 uv run ruff check .
+```
 
-# Frontend TypeScript check & production build
+```powershell
 cd frontend
+npm ci
 npm run build
 ```
+
+[GitHub Actions](https://github.com/avishiairen/AI-DATASET-INTELLIGENCE-PLATFORM/actions) runs backend tests and linting, the frontend production build, a Docker/API integration smoke test and a headless Chrome rendering check.
+
+- [Phase 2 — Profiling and quality methodology](docs/phase-2.md)
+- [Phase 3 — Cleaning and leakage-aware preprocessing](docs/phase-3.md)
+- [Phase 4 — Exploratory data analysis and statistics](docs/phase-4.md)
+- [Phases 5–6 — Insights, reporting and deployment](docs/phase-5-6.md)
+
+## Scope and limitations
+
+This is a local, single-user analytics application, not an authenticated multi-tenant service. Do not expose it directly to the public internet. Quality scores are structural indicators, not guarantees of domain validity; exploratory associations are not evidence of causation. Live Gemini requests require a valid key and model; automated tests mock that external transport. No model training or public hosting is included.
