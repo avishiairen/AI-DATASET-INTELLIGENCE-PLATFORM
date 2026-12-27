@@ -1,4 +1,4 @@
-name: Phase 2 checks
+name: Platform checks
 
 on:
   pull_request:
@@ -34,3 +34,34 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+
+  deployment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start local stack
+        run: docker compose up --build -d --wait --wait-timeout 120
+      - name: Smoke test the deployed application
+        run: |
+          set -euo pipefail
+          url=http://127.0.0.1:8080
+          curl --fail --retry 5 --retry-connrefused "$url/" | grep -q 'id="root"'
+          curl --fail --silent "$url/api/v1/health" | python -c 'import json,sys; assert json.load(sys.stdin)["status"] == "ok"'
+          printf 'x,y,group\n1,2,A\n3,6,B\n,8,A\n' > "$RUNNER_TEMP/smoke.csv"
+          dataset=$(curl --fail --silent -F "file=@$RUNNER_TEMP/smoke.csv" "$url/api/v1/datasets/upload" | python -c 'import json,sys; print(json.load(sys.stdin)["dataset"]["dataset_id"])')
+          curl --fail --silent "$url/api/v1/datasets/$dataset/eda/distribution?column=x" | python -c 'import json,sys; assert json.load(sys.stdin)["valid_count"] == 2'
+          curl --fail --silent "$url/api/v1/datasets/$dataset/insights" | python -c 'import json,sys; p=json.load(sys.stdin); assert p["missing_cells"] == 1 and p["ranking"] == "local"'
+          curl --fail --silent "$url/api/v1/datasets/$dataset/reports?format=zip" -o "$RUNNER_TEMP/report.zip"
+          python -c 'import zipfile,json,sys; z=zipfile.ZipFile(sys.argv[1]); assert json.loads(z.read("manifest.json"))["rows"] == 3; assert "data.csv" in z.namelist()' "$RUNNER_TEMP/report.zip"
+      - name: Browser render smoke
+        run: |
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=5000 --dump-dom http://127.0.0.1:8080/ > "$RUNNER_TEMP/rendered.html"
+          grep -q 'AI Dataset Intelligence' "$RUNNER_TEMP/rendered.html"
+          grep -q 'API Connected' "$RUNNER_TEMP/rendered.html"
+      - name: Show deployment logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v
